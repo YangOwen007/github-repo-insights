@@ -23,10 +23,13 @@ jobs:
           node-version-file: .node-version
       - run: npm install --global pnpm@10.34.6
       - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
       - run: pnpm scan:secrets
       - name: Independent secret scan (Gitleaks 8.30.1)
         shell: bash

@@ -51,10 +51,12 @@ export const githubCommitSchema = z.object({
   html_url: z.string().url(),
   commit: z.object({
     message: z.string(),
-    author: z.object({
-      name: z.string(),
-      date: z.string(),
-    }).nullable(),
+    author: z
+      .object({
+        name: z.string(),
+        date: z.string(),
+      })
+      .nullable(),
     committer: z.object({ date: z.string() }),
   }),
   author: z
@@ -91,9 +93,11 @@ export const githubIssueSchema = z.object({
   updated_at: z.string(),
   closed_at: z.string().nullable(),
   comments: z.number(),
-  user: z.object({
-    login: z.string(),
-  }).nullable(),
+  user: z
+    .object({
+      login: z.string(),
+    })
+    .nullable(),
   labels: z.array(
     z.object({
       id: z.number(),
@@ -119,19 +123,52 @@ export const githubPullRequestSchema = z.object({
   closed_at: z.string().nullable(),
   merged_at: z.string().nullable(),
   // The list endpoint omits detail-only counts such as commits and review_comments.
-  user: z.object({
-    login: z.string(),
-  }).nullable(),
+  user: z
+    .object({
+      login: z.string(),
+    })
+    .nullable(),
 });
 
-// These schemas describe the app's own API contract so the frontend and backend stay aligned.
+// A missing section is different from an available section containing zero records.
+export const sectionNames = [
+  "commits",
+  "languages",
+  "contributors",
+  "events",
+  "issues",
+  "pullRequests",
+  "openPullRequests",
+] as const;
+export type SectionName = (typeof sectionNames)[number];
+const sectionStatusSchema = z.object({
+  available: z.boolean(),
+  message: z.string().nullable(),
+});
+
+// These schemas describe the app's API contract, including provenance and data completeness.
 export const repoInsightResponseSchema = z.object({
+  source: z.enum(["github", "demo"]),
+  sections: z.object({
+    commits: sectionStatusSchema,
+    languages: sectionStatusSchema,
+    contributors: sectionStatusSchema,
+    events: sectionStatusSchema,
+    issues: sectionStatusSchema,
+    pullRequests: sectionStatusSchema,
+    openPullRequests: sectionStatusSchema,
+  }),
   sampling: z.object({
     commits: z.number(),
     commitsTruncated: z.boolean(),
     issues: z.number(),
     pullRequests: z.number(),
     fetchedAt: z.string(),
+    windowStart: z.string(),
+    windowEnd: z.string(),
+    commitPages: z.number(),
+    commitLimit: z.number(),
+    commitsComplete: z.boolean(),
   }),
   repo: z.object({
     name: z.string(),
@@ -146,7 +183,7 @@ export const repoInsightResponseSchema = z.object({
     stars: z.number(),
     forks: z.number(),
     watchers: z.number(),
-    openIssues: z.number(),
+    openIssues: z.number().nullable(),
     primaryLanguage: z.string().nullable(),
     defaultBranch: z.string(),
     archived: z.boolean(),
@@ -166,7 +203,7 @@ export const repoInsightResponseSchema = z.object({
   commitActivity: z.array(
     z.object({
       weekStart: z.string(),
-      commits: z.number(),
+      commits: z.number().nullable(),
     }),
   ),
   contributors: z.array(
@@ -187,11 +224,11 @@ export const repoInsightResponseSchema = z.object({
     }),
   ),
   collaboration: z.object({
-    openIssues: z.number(),
-    openPullRequests: z.number(),
-    issuesUpdatedLast30Days: z.number(),
-    pullRequestsUpdatedLast30Days: z.number(),
-    mergedPullRequestsLast30Days: z.number(),
+    openIssues: z.number().nullable(),
+    openPullRequests: z.number().nullable(),
+    issuesUpdatedLast30Days: z.number().nullable(),
+    pullRequestsUpdatedLast30Days: z.number().nullable(),
+    mergedPullRequestsLast30Days: z.number().nullable(),
     averagePullRequestMergeHours: z.number().nullable(),
     issueResolutionRate: z.number().nullable(),
     topLabels: z.array(
@@ -222,18 +259,13 @@ export const repoInsightResponseSchema = z.object({
       }),
     ),
   }),
-  health: z.object({
-    score: z.number(),
-    label: z.string(),
-    reasons: z.array(z.string()),
-  }),
   derived: z.object({
-    commitsLast30Days: z.number(),
-    commitsLast90Days: z.number(),
+    commitsLast30Days: z.number().nullable(),
+    commitsLast90Days: z.number().nullable(),
     contributorCount: z.number(),
-    averageCommitsPerWeek: z.number(),
-    longestWeeklyStreak: z.number(),
-    issuePullRequestVelocity: z.number(),
+    averageCommitsPerWeek: z.number().nullable(),
+    longestWeeklyStreak: z.number().nullable(),
+    issuePullRequestVelocity: z.number().nullable(),
   }),
   rateLimit: z.object({
     remaining: z.number().nullable(),

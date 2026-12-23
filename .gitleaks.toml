@@ -10,4 +10,4 @@ regexes = ['''^your_personal_access_token$''']
 # Next.js generates private preview/action encryption keys in these ignored server files.
 # Browser bundles and other build files remain scanned. Do not publish .next server artifacts as static files.
 [[allowlists]]
-paths = ['''^\.next[/\\]cache[/\\]\.(rscinfo|previewinfo)$''', '''^\.next[/\\]prerender-manifest\.json$''', '''^\.next[/\\]server[/\\]server-reference-manifest\.json$''']
+paths = ['''^\.next[/\\]cache[/\\]\.(rscinfo|previewinfo)$''', '''^\.next[/\\]prerender-manifest\.json$''', '''^\.next[/\\]server[/\\](server-reference-manifest|preview-props)\.json$''']

@@ -33,10 +33,12 @@ For a host-assigned port, use `PORT` with `pnpm start` or pass that port explici
 ## Post-deployment checks
 
 - `/api/health`: HTTP 200 and `{"status":"ok"}`. This is liveness, not GitHub readiness.
-- `/`: render real reports for `YangOwen007/github-repo-insights` and `facebook/react`, including charts and sampling notices.
+- `/`: verify the synthetic sample loads without GitHub access. Then load real reports for `YangOwen007/github-repo-insights` and `react/react`, including charts and coverage notices.
 - `/api/insights`: missing/malformed repo returns 400; nonexistent public repo returns 404; exhausted GitHub quota returns 429.
 - Inspect response headers for `X-Content-Type-Options: nosniff`, framing restrictions, and `Cache-Control: no-store` on reports. Check the browser console for hydration/chart failures.
 - Test narrow viewport, keyboard navigation, loading announcements, error recovery, and an empty repository.
+- Verify shared `?repo=owner%2Frepo` URLs, the labeled `?demo=1` sample, and Markdown exports. Shared links fetch current data; they are not saved snapshots.
+- Inspect `X-Report-Cache` on repeated requests (`MISS`, `HIT`, or `COALESCED`). Metadata failures return an error; optional endpoint failures return a usable partial report with section warnings.
 - Confirm browser JS/network responses contain no token. Monitor provider 5xx/429 rates, request duration, and GitHub quota; never log authorization headers or payloads.
 
 The app does not implement a full script-src CSP or distributed rate limiter. HTTPS/HSTS and distributed limits must be supplied by hosting configuration when needed.

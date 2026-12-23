@@ -14,7 +14,7 @@ test("fan-out is bounded, release is idempotent, and window budget resets", () =
   assert.ok(next);
   assert.equal(acquireRequestBudget(now), null);
   next();
-  releases.forEach(release => release());
+  releases.forEach((release) => release());
   for (let count = 5; count < 30; count++) {
     const release = acquireRequestBudget(now);
     assert.ok(release);
